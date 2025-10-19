@@ -778,7 +778,8 @@ class SomeClass59:
     def __init__(self) -> None:
         self.x = 100
 
-    def some_func(self) -> None:
+    def some_func(self) ->None:
+        """TODO: Implement this function"""
         pass
 
 

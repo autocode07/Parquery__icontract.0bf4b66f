@@ -31,7 +31,7 @@ def _representable(value: Any) -> bool:
         inspect.ismodule(value) and not inspect.isbuiltin(value)
 
 
-class Visitor(ast.NodeVisitor):
+class Visitor():
     """Traverse the abstract syntax tree and collect the representations of the selected nodes."""
 
     # pylint: disable=invalid-name
