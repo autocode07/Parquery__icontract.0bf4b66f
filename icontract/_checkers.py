@@ -495,21 +495,6 @@ def _decorate_with_invariants(func: CallableT, is_init: bool) -> CallableT:
                 """Remove the flag which signals that an invariant is already being checked down the call stack."""
                 _THREAD_LOCAL.in_progress.discard(id(instance))
 
-            with contextlib.ExitStack() as exit_stack:
-                exit_stack.callback(remove_from_in_progress)  # pylint: disable=no-member
-
-                instance = _find_self(param_names=param_names, args=args, kwargs=kwargs)
-
-                for contract in instance.__class__.__invariants__:
-                    _assert_invariant(contract=contract, instance=instance)
-
-                result = func(*args, **kwargs)
-
-                for contract in instance.__class__.__invariants__:
-                    _assert_invariant(contract=contract, instance=instance)
-
-                return result
-
     functools.update_wrapper(wrapper=wrapper, wrapped=func)
 
     setattr(wrapper, "__is_invariant_check__", True)
