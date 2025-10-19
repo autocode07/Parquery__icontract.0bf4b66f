@@ -18,7 +18,7 @@ class Placeholder:
 PLACEHOLDER = Placeholder()
 
 
-class Visitor(ast.NodeVisitor):
+class Visitor():
     """
     Traverse the abstract syntax tree and recompute the values of each node defined by the function frame.
 
