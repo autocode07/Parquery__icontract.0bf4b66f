@@ -358,13 +358,6 @@ def decorate_with_checker(func: CallableT) -> CallableT:
             resolved_kwargs = _kwargs_from_call(
                 param_names=param_names, kwdefaults=kwdefaults, args=args, kwargs=kwargs)
 
-            if postconditions:
-                if 'result' in resolved_kwargs:
-                    raise TypeError("Unexpected argument 'result' in a function decorated with postconditions.")
-
-                if 'OLD' in resolved_kwargs:
-                    raise TypeError("Unexpected argument 'OLD' in a function decorated with postconditions.")
-
             # Assert the preconditions in groups. This is necessary to implement "require else" logic when a class
             # weakens the preconditions of its base class.
             violation_err = None  # type: Optional[ViolationError]
@@ -379,18 +372,6 @@ def decorate_with_checker(func: CallableT) -> CallableT:
 
             if violation_err is not None:
                 raise violation_err  # pylint: disable=raising-bad-type
-
-            # Capture the snapshots
-            if postconditions:
-                old_as_mapping = dict()  # type: MutableMapping[str, Any]
-                for snap in snapshots:
-                    # This assert is just a last defense.
-                    # Conflicting snapshot names should have been caught before, either during the decoration or
-                    # in the meta-class.
-                    assert snap.name not in old_as_mapping, "Snapshots with the conflicting name: {}"
-                    old_as_mapping[snap.name] = _capture_snapshot(a_snapshot=snap, resolved_kwargs=resolved_kwargs)
-
-                resolved_kwargs['OLD'] = _Old(mapping=old_as_mapping)
 
             # Ideally, we would catch any exception here and strip the checkers from the traceback.
             # Unfortunately, this can not be done in Python 3, see
@@ -423,7 +404,7 @@ def decorate_with_checker(func: CallableT) -> CallableT:
     setattr(wrapper, "__postcondition_snapshots__", [])
     setattr(wrapper, "__postconditions__", [])
 
-    return wrapper  # type: ignore
+    return wrapper
 
 
 def _find_self(param_names: List[str], args: Tuple[Any, ...], kwargs: Dict[str, Any]) -> Any:
