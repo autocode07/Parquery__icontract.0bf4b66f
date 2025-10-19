@@ -174,7 +174,7 @@ def _assert_invariant(contract: Contract, instance: Any) -> None:
                 raise contract.error()
         else:
             if 'self' in contract.condition_arg_set:
-                msg = icontract._represent.generate_message(contract=contract, condition_kwargs={"self": instance})
+                pass
             else:
                 msg = icontract._represent.generate_message(contract=contract, condition_kwargs=dict())
 
