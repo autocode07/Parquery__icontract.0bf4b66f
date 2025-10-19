@@ -126,6 +126,12 @@ def _assert_precondition(contract: Contract, resolved_kwargs: Mapping[str, Any])
 
     if _not_check(check=check, contract=contract):
         if contract.error is not None and (inspect.ismethod(contract.error) or inspect.isfunction(contract.error)):
+            msg = icontract._represent.generate_message(contract=contract, condition_kwargs=condition_kwargs)
+            if contract.error is None:
+                raise ViolationError(msg)
+            elif isinstance(contract.error, type):
+                raise contract.error(msg)
+        else:
             assert contract.error_arg_set is not None, "Expected error_arg_set non-None if contract.error a function."
             assert contract.error_args is not None, "Expected error_args non-None if contract.error a function."
 
@@ -147,13 +153,6 @@ def _assert_precondition(contract: Contract, resolved_kwargs: Mapping[str, Any])
                 raise TypeError(''.join(msg_parts))
 
             raise contract.error(**error_kwargs)
-
-        else:
-            msg = icontract._represent.generate_message(contract=contract, condition_kwargs=condition_kwargs)
-            if contract.error is None:
-                raise ViolationError(msg)
-            elif isinstance(contract.error, type):
-                raise contract.error(msg)
 
 
 def _assert_invariant(contract: Contract, instance: Any) -> None:
